@@ -2,7 +2,7 @@
 let VIA=null,VIAL=null;
 function dijV(src){const m=VIAL.length,M=m+1,N=NET.n.length,d=Array.from({length:N},()=>Array(M).fill(1e9)),pr=Array.from({length:N},()=>Array(M).fill(null)),done=new Set(),q=[[src,0]];d[src][0]=0;
  while(q.length){q.sort((a,b)=>d[a[0]][a[1]]-d[b[0]][b[1]]);const[u,k]=q.shift();if(done.has(u*M+k))continue;done.add(u*M+k);
-  for(const[v,i]of ADJ[u]){const T=TWP[i];let k2=k,c;if(k<m&&T.has(VIAL[k])){k2=k+1;c=.3}else if(k>0&&T.has(VIAL[k-1]))c=.3;else c=k===m?1:3;const nd=d[u][k]+NE[i].len*c*(TWP[i].has(VIAL[m-1])?.5:1);if(nd<d[v][k2]){d[v][k2]=nd;pr[v][k2]=[u,k,i];q.push([v,k2])}}}
+  for(const[v,i]of ADJ[u]){if(i===BLOCKE)continue;const T=TWP[i];let k2=k,c;if(k<m&&T.has(VIAL[k])){k2=k+1;c=.3}else if(k>0&&T.has(VIAL[k-1]))c=.3;else c=k===m?1:3;const nd=d[u][k]+NE[i].len*c*(TWP[i].has(VIAL[m-1])?.5:1);if(nd<d[v][k2]){d[v][k2]=nd;pr[v][k2]=[u,k,i];q.push([v,k2])}}}
  return{d,pr}}const TWL=NE.map(e=>new Set((e.n||'').split(/[\/\- ]/).filter(x=>/^[A-Z]$/.test(x)))),TWP=NE.map(e=>{const n=e.n||'';return new Set((n.includes('/')?n.split('/')[0]:n).split(/[\- ]/).filter(x=>/^[A-Z]$/.test(x)))});
 const vw=i=>VIA&&VIA.size?(TWL[i].size&&[...TWL[i]].some(x=>VIA.has(x))?.3:1.6):1;
 const TELE={WIF:'Widerøe',FPO:'french post',AFR:'airfrans',SAS:'scandinavian',NSZ:'norwegian',FIN:'finnair',DLH:'lufthansa',RYR:'ryanair',WZZ:'wizz',KLM:'Keyelem',BAW:'speedbird',EZY:'easy',AUI:'ukraine international'};
@@ -91,7 +91,7 @@ function exec(c){const p=c.p;
   else if(c.hp){d=pickHP(p,c);if(d)what='holding point '+(c.hpDef?'':c.hp+(/CAT3/.test(d[0])?' CAT 3':'')+' ')+'runway '+(d[0].match(/RWY ?(\d\d(?:-\d\d)?)/)||[])[1]}
   if(!d){t='Say again destination, '+cs;break}
   if(c.stand&&p.kind==='DEP'){t='Unable, '+cs;break}
-  const was0=p.spd<1&&!p.route.length;VIAL=c.via&&c.via.length?c.via:null;NOSTS=true;go(p,d);NOSTS=false;VIAL=null;p.pend=null;p.vhold=false;
+  const was0=p.spd<1&&!p.route.length;VIAL=c.via&&c.via.length?c.via:null;NOSTS=true;if(p.kind==='DEP'&&p.pushH!=null&&was0&&!p.taxied)DIRH=p.pushH;try{go(p,d)}finally{DIRH=null}NOSTS=false;VIAL=null;if(p.route.length)p.taxied=true;p.pend=null;p.vhold=false;
   if(!p.route.length){t='Unable, no route, '+cs;break}if(was0)p.wt=T+10+Math.random()*10;
   t='Taxi to '+what+rn(c.via)+', '+cs;break}
  case'lineup':{if(p.kind!=='DEP'||air){t='Unable, '+cs;break}const r=c.rwy||p.rwy||rwyDep;let L=D.dest.filter(d=>d[3]==2&&d[0].includes('RWY '+r));if(!L.length){t='Say again runway, '+cs;break}
