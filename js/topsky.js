@@ -21,6 +21,8 @@ function drawRoutes(){for(const p of planes){if(!p.showR)continue;const R_=route
  const a=tr(p.rx??p.x,p.ry??p.y);g.moveTo(...a);let first=true;for(const o of R_){const q=tr(o.xy[0],o.xy[1]);if(first&&p.kind==='DEP'&&o.n==='ESGG'){first=false;continue}first=false;g.lineTo(...q)}g.stroke();
  g.font='12px "DejaVu Sans Mono",Menlo,Consolas,monospace';g.textAlign='left';g.textBaseline='middle';g.strokeStyle=TSC.route;g.lineWidth=1;
  for(const o of R_){if(o.n==='ESGG'&&p.kind==='DEP')continue;const q=tr(o.xy[0],o.xy[1]);tsSym('fix',q[0],q[1]);g.fillText(o.n,q[0]+7,q[1])}}}
+/* ground traffic slower than 50 kt is not shown (no position symbol, no label) */
+const tsHidden=p=>!p.air&&!p.app&&(p.spd||0)<50;
 function tsLevel(p){if(p.air)return String(Math.min(60,5+Math.floor((p.airT||0)*2000/60/100))).padStart(3,'0');return'005'}
 function drawTS(){const d=devicePixelRatio||1,s=cam.s;g.setTransform(1,0,0,1,0,0);g.fillStyle=TSC.bg;g.fillRect(0,0,cv.width,cv.height);
  g.setTransform(d*s,0,0,-d*s,d*(W/2-s*cam.x),d*(H/2+s*cam.y));g.lineWidth=1/s;for(const[c,p]of TSMAP){g.strokeStyle=c;g.stroke(p)}
@@ -28,10 +30,10 @@ function drawTS(){const d=devicePixelRatio||1,s=cam.s;g.setTransform(1,0,0,1,0,0
  for(const[k,x,y]of TSPTS){const q=tr(x,y);if(q[0]<-10||q[1]<-10||q[0]>W+10||q[1]>H+10)continue;tsSym(k,q[0],q[1])}
  drawRoutes();
  g.textAlign='start';g.textBaseline='alphabetic';
- for(const p of planes){if(p.hist){g.fillStyle=TSC.unconcerned;for(const h of p.hist){const u=tr(h[0],h[1]);g.fillRect(Math.round(u[0])-1,Math.round(u[1])-1,3,3)}}}
- for(const p of planes.slice().sort((a,b)=>(a===sel)-(b===sel))){if(p.rx===undefined){p.rx=p.x;p.ry=p.y;p.rh=p.hdg}const q=tr(p.rx,p.ry),hv=hovP===p;
+ for(const p of planes){if(p.hist&&!tsHidden(p)){g.fillStyle=TSC.unconcerned;for(const h of p.hist){const u=tr(h[0],h[1]);g.fillRect(Math.round(u[0])-1,Math.round(u[1])-1,3,3)}}}
+ for(const p of planes.slice().sort((a,b)=>(a===sel)-(b===sel))){if(p.rx===undefined){p.rx=p.x;p.ry=p.y;p.rh=p.hdg}if(tsHidden(p)){p._lr=p._cs=p._sp=p._std=null;continue}const q=tr(p.rx,p.ry),hv=hovP===p;
   const col=p.own?TSC.assumed:p.xfer?TSC.concerned:TSC.unconcerned;g.fillStyle=col;g.fillRect(Math.round(q[0])-4,Math.round(q[1])-4,8,8);
-  const show=p.air||p.app||p===sel||hv||p.showR;if(!show){p._lr=p._cs=p._sp=p._std=null;continue}
+  const show=true;if(!show){p._lr=p._cs=p._sp=p._std=null;continue}
   const L_=[p.cs,tsLevel(p)+' '+String(Math.round(p.spd||0)).padStart(3,'0')];g.font=LFONT;let mw=0;for(const t of L_)mw=Math.max(mw,g.measureText(t).width);
   const lh=15,pad=4,bw=mw+2*pad,bh=L_.length*lh+2*pad-1;p.lo=p.lo||[26,7];
   if(!p.la){p.ls=p.lo[0]+bw/2>0?'L':'R';p.la=[p.ls==='L'?p.lo[0]:p.lo[0]+bw,p.lo[1]+pad+lh]}
