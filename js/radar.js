@@ -11,10 +11,10 @@ function draw(){if(TS){drawTS();return}g.setTransform(1,0,0,1,0,0);g.fillStyle=C
  for(const o of D.ol){g.strokeStyle=C[o[0]];g.lineWidth=o[2];g.setLineDash(o[1]=='DOT'?[1,4]:o[1]=='DASH'?[6,4]:[]);const p=tr(o[3],o[4]),q=tr(o[5],o[6]);g.beginPath();g.moveTo(...p);g.lineTo(...q);g.stroke()}g.setLineDash([]);
  if(showNet){g.strokeStyle='rgb(0,255,60)';g.lineWidth=1;g.beginPath();for(const e of NE){e.pts.forEach((q,k)=>{const w=tr(q[0],q[1]);k?g.lineTo(...w):g.moveTo(...w)})}g.stroke()}
  g.textAlign='start';g.textBaseline='alphabetic';
- for(const p of planes){if(!p.leg||!p.copx||!FIXP[p.copx])continue;const f=FIXP[p.copx],fx=(f[1]-12.2832)*111320*Math.cos(57.6629*Math.PI/180),fy=(f[0]-57.6629)*111132,a=tr(p.rx??p.x,p.ry??p.y),b=tr(fx,fy),ap=APP[p.ades];
-  g.strokeStyle='rgb(60,200,120)';g.lineWidth=2;g.setLineDash([]);g.beginPath();g.moveTo(...a);g.lineTo(...b);
+ for(const p of planes){if(!p.showR||!p.copx||!FIXP[p.copx])continue;const f=FIXP[p.copx],fx=(f[1]-12.2832)*111320*Math.cos(57.6629*Math.PI/180),fy=(f[0]-57.6629)*111132,a=tr(p.rx??p.x,p.ry??p.y),b=tr(fx,fy),ap=APP[p.ades];
+  g.strokeStyle='rgb(144,238,144)';g.lineWidth=2;g.setLineDash([]);g.beginPath();g.moveTo(...a);g.lineTo(...b);
   if(ap){const bx=(ap[1]-12.2832)*111320*Math.cos(57.6629*Math.PI/180),by=(ap[0]-57.6629)*111132,dx=bx-fx,dy=by-fy,l=Math.hypot(dx,dy)||1,e=tr(fx+dx/l*30000,fy+dy/l*30000);g.lineTo(...e)}g.stroke();
-  g.fillStyle='rgb(60,200,120)';g.font='600 12px system-ui,sans-serif';g.fillText(p.copx,b[0]+6,b[1]-6)}
+  g.fillStyle='rgb(144,238,144)';g.font='600 12px system-ui,sans-serif';g.fillText(p.copx,b[0]+6,b[1]-6)}
  if(typeof drawProps==='function')drawProps();if(typeof drawMan==='function')drawMan();
  g.fillStyle='#fff';for(const p of planes)if(p.hist)for(const h of p.hist){const u=tr(h[0],h[1]);g.fillRect(Math.round(u[0]),Math.round(u[1]),1,1)}
  OVL.clear();if(MP.role==='host')for(const p of planes){const r=p.route;if(!r||r.length<2)continue;const seen=new Set();for(let i=1;i<r.length;i++){const k=segKey(r[i-1],r[i]);if(!seen.has(k)){seen.add(k);OVL.set(k,(OVL.get(k)||0)+1)}}}

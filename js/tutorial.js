@@ -10,6 +10,8 @@ const firstRow=cls=>rows().find(t=>t.classList.contains(cls))||rows()[0];
 const csCell=()=>{const t=firstRow('un');return t?rectOf(t.querySelector('td[data-c="C/S"]')):null};
 const rowRect=()=>rectOf(firstRow('as'));
 const rowRect0=()=>rectOf(rows()[0]);
+const copxCell=()=>{const t=firstRow('un')||rows()[0];return t?rectOf(t.querySelector('td[data-c="COPX"]')):null};
+const cvRect=()=>rectOf(cv);
 const adesCell=()=>{const t=firstRow('un')||rows()[0];return t?rectOf(t.querySelector('td[data-c="ADES"]')):null};
 const clrCell=()=>{const t=firstRow('un')||rows()[0];return t?rectOf(t.querySelector('td[data-c="CLR"]')):null};
 const clOk=()=>rectOf($('c_ok')),isCleared=()=>planes.some(p=>p.clr);
@@ -38,7 +40,7 @@ const STEPS=[
  {t:'Route or heading',r:col('RTE/AHD'),x:'The assigned SID (standard instrument departure) or, if one has been given, a heading.'},
  {t:'Cleared flight level',r:col('CFL'),x:'The cleared flight level: the level the aircraft is cleared to climb to.'},
  {t:'Exit flight level',r:col('XFL'),x:'The exit flight level: the level at which the aircraft is expected to leave the airspace. You can disregard the XFL for now.'},
- {t:'Exit point',r:col('COPX'),x:'The coordination point where the aircraft exits the sector. You can disregard the COPX for now.'},
+ {t:'Exit point',r:col('COPX'),x:'The coordination point where the aircraft exits the sector. We will use it later to check the route.'},
  {t:'Assigned squawk',r:col('ASSR'),x:'The assigned squawk: the transponder code given to the aircraft.'},
  {t:'Clearance',r:col('CLR'),x:'Shows OK once the departure clearance has been given.'},
  {t:'Remarks',r:col('RMK'),x:'A free text remark. It is also shown in the radar label.'},
@@ -62,6 +64,11 @@ const STEPS=[
  fp('Waypoints',fq('.wp'),'The waypoints of the route, with the airway, a comment and the estimated time over each waypoint (ETA). The Comment column checks, for example, that the filed route follows the airways in the correct direction. However, it does not tell how logical the route actually is.'),
  fp('Remarks',fld('Remarks'),'The remarks of the flight plan, for example the flight rules marker and anything else the pilot has filed.'),
  {t:'Close the dialog',r:fplRect,at:fplRect,gate:1,until:()=>!fplEl(),x:'The flight plan is correct. Close the dialog by clicking Cancel.'},
+ {t:'TopSky view',gate:1,until:()=>TS,x:'Next we check that the route is reasonable. Press F7 to switch to the TopSky radar view.'},
+ {t:'TopSky radar',r:cvRect,x:'This is the TopSky radar view (ESAA_TWR_APP), the same view as in EuroScope. It shows the TMA and CTR boundaries, the coastline and the waypoints around Landvetter. Press F7 at any time to switch between this view and the ground radar.'},
+ {t:'Show the flight leg',r:copxCell,at:()=>win('STUP'),gate:1,until:()=>planes.some(p=>p.showR),x:'Right-click the COPX of LOT84R to show its flight leg (FLEG): the SID followed by the filed route, drawn in light green.'},
+ {t:'Check the flight leg',r:cvRect,x:'Check that the flight leg is reasonable. LOT84R is going to Warsaw, to the south-east. The SID TOPLA3J leaves runway 21 southbound to TOPLA, and from there the route continues towards Warsaw, so it makes sense. A flight going south should not have a SID going north. Scroll to zoom out and see the whole route.'},
+ {t:'Back to the ground radar',gate:1,until:()=>!TS,x:'Right-click the COPX again to hide the flight leg if you want. Then press F7 to go back to the ground radar.'},
  {t:'Open the clearance',r:clrCell,at:()=>win('STUP'),gate:1,until:()=>!!clEl(),x:'The flight plan is correct. Now click the CLR column of the aircraft to open the DEP CLEARANCE dialog.'},
  {t:'DEP CLEARANCE',r:clRect,at:clRect,gate:1,until:()=>!clEl(),x:'Opening the dialog fills in the CFL and the ASSR for the aircraft. Close the dialog by clicking Cancel.'},
  {t:'Flight plan checked',r:()=>union(col('CFL')(),col('ASSR')()),x:'The CFL and the ASSR are now filled in. When they are filled in, it is an indicator that the flight plan has been checked.'},

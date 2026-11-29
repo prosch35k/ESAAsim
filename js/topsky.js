@@ -1,7 +1,7 @@
 /* ---------- TopSky radar view (ESAA_TWR_APP.asr) – F7 toggles between the ground radar and this view ----------
    Map data: data/topsky.js (tools/gen_topsky.py). Colours: TopSky defaults (Setup_COOPANS=0) + sector file colours. */
 let TS=false;
-const TSC={bg:'rgb(74,80,85)',sym:'rgb(110,130,140)',assumed:'rgb(220,220,220)',unconcerned:'rgb(135,128,118)',concerned:'rgb(111,153,110)',route:'rgb(240,225,41)',routeTxt:'rgb(240,225,41)'};
+const TSC={bg:'rgb(74,80,85)',sym:'rgb(110,130,140)',assumed:'rgb(220,220,220)',unconcerned:'rgb(135,128,118)',concerned:'rgb(111,153,110)',route:'rgb(144,238,144)',routeTxt:'rgb(144,238,144)'};
 /* sector-file items as Path2D in local metres, one path per colour */
 const TSMAP=(()=>{const u=TSKY.u,by=new Map();
  for(const k of['geo','low','high'])for(const ls of Object.values(TSKY[k]))for(const[c,f]of ls){const col=c||'#868687';let p=by.get(col);if(!p)by.set(col,p=new Path2D());p.moveTo(f[0]*u,f[1]*u);for(let i=2;i<f.length;i+=2)p.lineTo(f[i]*u,f[i+1]*u)}
