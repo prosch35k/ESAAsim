@@ -12,6 +12,17 @@ const rowRect=()=>rectOf(firstRow('as'));
 const rowRect0=()=>rectOf(rows()[0]);
 const copxCell=()=>{const t=firstRow('un')||rows()[0];return t?rectOf(t.querySelector('td[data-c="COPX"]')):null};
 const cvRect=()=>rectOf(cv);
+/* LOT84R helpers for the departure walk-through */
+const LOT=()=>planes.find(q=>q.cs==='LOT84R');
+const lotCell=c=>()=>{const p=LOT();if(!p)return null;for(const w of Object.values(WIN)){const t=w.el&&w.el.querySelector(`tr[data-id="${p.id}"]`);if(t&&t.offsetParent){const d=t.querySelector(`td[data-c="${c}"]`);if(d)return rectOf(d)}}return null};
+const lotWin=()=>{const p=LOT();if(!p)return null;for(const w of Object.values(WIN)){const t=w.el&&w.el.querySelector(`tr[data-id="${p.id}"]`);if(t&&t.offsetParent)return rectOf(w.el)}return null};
+const lotPlane=()=>{const p=LOT();if(!p)return null;const c=cv.getBoundingClientRect(),q=tr(p.rx??p.x,p.ry??p.y);return{left:c.left+q[0]-30,top:c.top+q[1]-30,right:c.left+q[0]+30,bottom:c.top+q[1]+30,width:60,height:60}};
+const lotLabel=()=>{const p=LOT();if(!p||!p._lr)return null;const c=cv.getBoundingClientRect(),q=tr(p.rx??p.x,p.ry??p.y),r=p._lr,l=Math.min(r[0],q[0]-8),t=Math.min(r[1],q[1]-8),R=Math.max(r[0]+r[2],q[0]+8),B=Math.max(r[1]+r[3],q[1]+8);return{left:c.left+l,top:c.top+t,right:c.left+R,bottom:c.top+B,width:R-l,height:B-t}};
+const lotSts=v=>()=>{const p=LOT();return !!p&&p.sts===v};
+const pushDone=()=>{const p=LOT();return !!p&&p.pushed&&!p.pb&&p.spd<1};
+const nearF=()=>{const p=LOT(),f=D.dest.find(d=>d[0]==='HP F RWY21');return !!p&&!!f&&Math.hypot(p.x-f[1],p.y-f[2])<250};
+const doPush=()=>{const p=LOT();if(p&&!p.pushed&&!p.pb)exec({act:'pushback',dir:'north',p,raw:'',found:true})};
+const doTaxi=()=>{const p=LOT();if(p&&p.pushed&&!p.pb&&!p.route.length&&p.spd<1)exec({act:'taxi',hp:'Y',hpDef:true,rwy:'21',via:['H','Z'],p,raw:'',found:true})};
 const adesCell=()=>{const t=firstRow('un')||rows()[0];return t?rectOf(t.querySelector('td[data-c="ADES"]')):null};
 const clrCell=()=>{const t=firstRow('un')||rows()[0];return t?rectOf(t.querySelector('td[data-c="CLR"]')):null};
 const clOk=()=>rectOf($('c_ok')),isCleared=()=>planes.some(p=>p.clr);
@@ -79,8 +90,22 @@ const STEPS=[
  {t:'Clearance',r:clRect,at:clRect,x:'Read the clearance to the pilot from the dialog: the SID, the CFL (the initial climb altitude) and the ASSR (the squawk). For example:<div class="tut-q">GND: &ldquo;Lot eight four romeo, Landvetter Ground, good evening, cleared to Warsaw via TOPLA three juliett departure, altitude five thousand feet, squawk four four seven one.&rdquo;</div>'},
  {t:'Readback',r:clRect,at:clRect,audio:'audio/sim01/02-LOT84R.mp3',x:'The pilot reads back the clearance. Listen and check that it is correct.<div class="tut-q">LOT84R: &ldquo;Cleared to Warzaw runway 21 via TOPLA three juliett departure climb initial five thousand feet QNH niner niner seven, squawk four four seven one for Lot eight four romeo.&rdquo;</div><div class="tut-pg"><i></i></div>'},
  {t:'Click Ok',r:clOk,at:clRect,gate:1,until:isCleared,x:'The readback is correct. Click Ok in the dialog to clear the aircraft.'},
- {t:'Cleared',r:()=>{const t=firstRow('as')||rows()[0];return t?rectOf(t.querySelector('td[data-c="CLR"]')):null},x:'The aircraft is now cleared, as shown by OK in the CLR column.'},
- {t:'Simulation clock',r:()=>rectOf($('simc')),x:'The simulation clock. It is controlled by the tutorial, so you cannot change it for now. The simulation is paused.'},
+ {t:'Cleared',on:()=>{const p=LOT();if(p&&p.sq)p.tsq=p.sq},r:()=>{const t=firstRow('as')||rows()[0];return t?rectOf(t.querySelector('td[data-c="CLR"]')):null},x:'The aircraft is now cleared, as shown by OK in the CLR column.'},
+ {t:'Push and start request',r:lotWin,sim:0,audio:'audio/sim01/03-LOT84R.mp3',x:'Listen: LOT84R is ready to push and start.<div class="tut-q">LOT84R: &ldquo;Lot eight four romeo, we are ready to push and start.&rdquo;</div><div class="tut-pg"><i></i></div>'},
+ {t:'Set the state to RDY',r:lotCell('STS'),at:lotWin,gate:1,until:lotSts('RDY'),x:'Click the STS column of LOT84R and choose RDY (ready). An aircraft without a ground state has no label on the radar, so setting RDY makes its label appear.'},
+ {t:'The label',r:lotLabel,x:'The label of LOT84R is now shown on the radar screen next to its radar position symbol.'},
+ {t:'Approve push and start',r:lotPlane,x:'Approve the pushback and start-up. Tell the pilot which way the aircraft should face after the pushback, north or south. For example:<div class="tut-q">GND: &ldquo;Lot eight four romeo, pushback and start-up approved, facing north.&rdquo;</div>'},
+ {t:'Readback',r:lotPlane,audio:'audio/sim01/04-LOT84R.mp3',x:'The pilot reads back.<div class="tut-q">LOT84R: &ldquo;Push and start approved, face north, Lot eight four romeo.&rdquo;</div><div class="tut-pg"><i></i></div>'},
+ {t:'Set the state to S/P',r:lotCell('STS'),at:lotWin,gate:1,until:lotSts('S/P'),x:'The pushback is approved. Click the STS column again and choose S/P (push-back approved).'},
+ {t:'Pushback',r:lotPlane,sim:4,on:doPush,gate:1,until:pushDone,x:'Watch LOT84R push back from stand 19 and turn to face north. The simulation runs until the pushback is complete.'},
+ {t:'Taxi request',r:lotPlane,sim:0,audio:'audio/sim01/10-LOT84R.mp3',x:'Listen: LOT84R requests taxi.<div class="tut-q">LOT84R: &ldquo;Lot eight four romeo, we are ready to taxi.&rdquo;</div><div class="tut-pg"><i></i></div>'},
+ {t:'Taxi instruction',r:lotPlane,x:'Give the taxi instruction: holding point runway 21 via Hotel and Zulu. For example:<div class="tut-q">GND: &ldquo;Lot eight four romeo, taxi to holding point runway two one via Hotel and Zulu.&rdquo;</div>'},
+ {t:'Set the state to TXO',r:lotCell('STS'),at:lotWin,gate:1,until:lotSts('TXO'),x:'Click the STS column and choose TXO (taxiing out). The strip moves from the STUP list to the TAXIOUT list.'},
+ {t:'Readback',r:lotCell('C/S'),audio:'audio/sim01/11-LOT84R.mp3',x:'The pilot reads back.<div class="tut-q">LOT84R: &ldquo;Holding point two one via Hotel and Zulu, Lot eight four romeo.&rdquo;</div><div class="tut-pg"><i></i></div>'},
+ {t:'Taxiing',r:lotPlane,sim:4,on:doTaxi,gate:1,until:nearF,x:'LOT84R taxis via Hotel and Zulu towards holding point Y for runway 21. Watch it on the radar. The tutorial continues when it is passing F.'},
+ {t:'Transfer to tower',r:lotLabel,sim:0,gate:1,until:()=>{const p=LOT();return !!p&&(p.xfer||!!p.owner)},x:'LOT84R is passing F, so it is time to transfer it to the tower. Click the callsign (in its label or in the TAXIOUT list). If the SI already shows the right controller (GG, ESGG_TWR), choose transfer. Otherwise choose manual transfer and pick GG.'},
+ {t:'Contact tower',r:lotPlane,sim:2,x:'Tell the pilot to contact the tower:<div class="tut-q">GND: &ldquo;Lot eight four romeo, contact Tower one one eight decimal six zero five, goodbye.&rdquo;</div>When the tower has accepted the transfer, the aircraft is no longer yours.'},
+ {t:'Simulation clock',sim:0,r:()=>rectOf($('simc')),x:'The simulation clock. It is controlled by the tutorial, so you cannot change it for now. The simulation is paused.'},
  {t:'Top bar',r:()=>rectOf($('tb')),x:'Scenario loads another exercise. Next to it you see your position (ESGG_GND), the UTC clock and the ATIS box. QUICK SET shows or hides the lists, the runway button opens the active runway selector (this exercise uses runway 21).'},
  {t:'Menu bar',r:()=>rectOf($('grb')),x:'The Ground Radar menu bar. SETTINGS has label filters and label fields, WINDOW switches the lists on and off, FUNCTIONS holds extra tools. On the right: alerts, QNH, LVP toggle and the safety nets (green = on, yellow = switched off).'},
  {t:'TAXIOUT and TAKEOFF',r:()=>union(win('TAXIOUT'),win('TAKEOFF')),x:'TAXIOUT shows departures that are taxiing to the runway, TAKEOFF the ones that are lined up or have started their take-off roll. HS shows the holding point they are heading for.'},
@@ -111,7 +136,7 @@ const place=()=>{if(i<0)return;const s=STEPS[i];if(s.until&&s.until()){i++;rende
   else if(x<q.right+6&&x+cw>q.left-6&&y<q.bottom+6&&y+ch>q.top-6){if(q.bottom+g+ch<=vh-8)y=q.bottom+g;else if(q.top-g-ch>=8)y=q.top-g-ch;else x=Math.max(8,q.left-g-cw)}
   break}
  card.style.left=x+'px';card.style.top=y+'px'};
-const render=()=>{const s=STEPS[i],last=i===STEPS.length-1;if(s.sim!=null)setSim(s.sim);
+const render=()=>{const s=STEPS[i],last=i===STEPS.length-1;if(s.sim!=null)setSim(s.sim);if(s.on)s.on();
  card.innerHTML=`<div class="tut-h"><b>${s.t}</b><span class="tut-n">${i+1} / ${STEPS.length}</span></div><div class="tut-x">${s.x}</div><div class="tut-b"><button data-a="skip">${last?'':'Skip tutorial'}</button><span></span><button data-a="back"${i?'':' disabled'}>Back</button><button data-a="next" class="pri">${last?'Finish':'Next'}</button></div>`;
  card.querySelector('[data-a=skip]').style.visibility=last?'hidden':'';
  if(s.gate&&s.until&&!s.until())card.querySelector('[data-a=next]').disabled=true;
