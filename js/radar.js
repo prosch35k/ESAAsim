@@ -1,6 +1,6 @@
 const OVL=new Map(),rk=v=>Math.round(v*2),segKey=(a,b)=>{const x=rk(a[0])+','+rk(a[1]),y=rk(b[0])+','+rk(b[1]);return x<y?x+'|'+y:y+'|'+x};
 /* ---------- drawing ---------- */
-function draw(){g.setTransform(1,0,0,1,0,0);g.fillStyle=C.COLOR_Terrain1;g.fillRect(0,0,cv.width,cv.height);const d=devicePixelRatio||1,s=cam.s;
+function draw(){if(TS){drawTS();return}g.setTransform(1,0,0,1,0,0);g.fillStyle=C.COLOR_Terrain1;g.fillRect(0,0,cv.width,cv.height);const d=devicePixelRatio||1,s=cam.s;
  g.setTransform(d*s*cr,d*s*sr,d*s*sr,-d*s*cr,d*(W/2-s*(cr*cam.x+sr*cam.y)),d*(H/2-s*(sr*cam.x-cr*cam.y)));
  for(const[c,p]of regs){g.fillStyle=C[c];g.fill(p)}
  g.lineWidth=1.2/s;for(const[c,p]of lns){g.strokeStyle=C[c];g.stroke(p)}

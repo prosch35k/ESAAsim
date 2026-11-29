@@ -1,6 +1,6 @@
 const $=id=>document.getElementById(id);
 const cv=$('cv'),g=cv.getContext('2d');
-const R=D.rot*Math.PI/180,cr=Math.cos(R),sr=Math.sin(R);
+let R=D.rot*Math.PI/180,cr=Math.cos(R),sr=Math.sin(R);
 const C=D.c;
 const mk=a=>a.map(v=>v/10);
 const regs=D.r.map(([c,f])=>{const p=new Path2D(),a=mk(f);p.moveTo(a[0],a[1]);for(let i=2;i<a.length;i+=2)p.lineTo(a[i],a[i+1]);p.closePath();return[c,p]});

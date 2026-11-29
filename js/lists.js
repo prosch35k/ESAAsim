@@ -125,7 +125,7 @@ const ACT={
             R:(p,e)=>apList(e.target.closest('td'),p.cs,ahdgOpts(),p.ahdg||null,v=>{p.ahdg=v;list()},true,rwFocus(p.rwy))},
  'CFL':{L:(p,e)=>apList(e.target.closest('td'),p.cs,optAlt(CFLOPT),p.cfl,v=>{p.cfl=v;if(!p.xfl)p.xfl=fmtAlt(v);list()},true)},
  'XFL':{L:(p,e)=>apList(e.target.closest('td'),p.cs,optAlt(XFLOPT),/^A/.test(p.xfl||'')?'0'+p.xfl.slice(1):p.xfl,v=>{p.xfl=fmtAlt(v);list()},true,/^A/.test(p.xfl||'')?'0'+p.xfl.slice(1):(p.xfl||'330'))},
- 'COPX':{L:(p,e)=>popup(e,'Waypoint (COPX)',[...new Set(sidList(p).filter(s_=>!/^VFR/.test(s_[0])).map(s_=>s_[1]))].map(f=>[f,()=>{const s_=sidForFix(p,f);if(s_)setSid(p,s_)}]),p.copx),
+ 'COPX':{L:p=>{p.showR=!p.showR},R:(p,e)=>popup(e,'Waypoint (COPX)',[...new Set(sidList(p).filter(s_=>!/^VFR/.test(s_[0])).map(s_=>s_[1]))].map(f=>[f,()=>{const s_=sidForFix(p,f);if(s_)setSid(p,s_)}]),p.copx),
          R:p=>{p.leg=!p.leg}},
  'ASSR':{L:(p,e)=>apKeypad(e.target.closest('td'),p,p.sq,v=>{if(/^[0-7]{4}$/.test(v))p.sq=v;list()},newSq)},
  'CLR':{L:(p,e)=>{if(p.kind==='DEP')openClr(p,e)}},
